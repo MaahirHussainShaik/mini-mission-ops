@@ -1,6 +1,7 @@
 """Static checks that run before a procedure can be executed."""
 import json, sys
 from pathlib import Path
+import glob
 import yaml
 from jsonschema import Draft202012Validator
 
@@ -27,7 +28,8 @@ def load(path: str) -> dict:
 
 if __name__ == "__main__":
     failed = False
-    for path in sys.argv[1:]:
+    paths = [p for arg in sys.argv[1:] for p in (glob.glob(arg) or [arg])]
+    for path in paths:
         errors = validate(load(path))
         failed |= bool(errors)
         print(path, "OK" if not errors else errors)
