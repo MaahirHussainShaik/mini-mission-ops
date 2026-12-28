@@ -1,0 +1,12 @@
+name: Battery recovery
+steps:
+  - id: enter-safe
+    command: set_mode_safe
+    expect: {field: mode_code, op: "==", value: 0}
+    timeout_s: 30
+    on_fail: set_mode_safe
+  - id: recharge
+    command: noop
+    expect: {field: battery_charge, op: ">=", value: 80}
+    timeout_s: 14400
+    on_fail: set_mode_safe

@@ -1,0 +1,19 @@
+name: Payload pass
+steps:
+  - id: start-payload
+    require: {field: battery_charge, op: ">=", value: 60}
+    command: set_mode_payload
+    expect: {field: mode_code, op: "==", value: 2}
+    timeout_s: 30
+    on_fail: set_mode_safe
+  - id: monitor-payload
+    command: noop
+    hold_s: 900
+    expect: {field: battery_charge, op: ">=", value: 75}
+    timeout_s: 30
+    on_fail: set_mode_safe
+  - id: return-nominal
+    command: set_mode_nominal
+    expect: {field: mode_code, op: "==", value: 1}
+    timeout_s: 30
+    on_fail: set_mode_safe

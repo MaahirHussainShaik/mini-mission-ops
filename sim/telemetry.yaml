@@ -1,0 +1,6 @@
+# Single source of truth: the runner, validator and dashboards all read this.
+battery_charge: {unit: percent, low: 30, high: 100}
+battery_temp:   {unit: celsius, low: 0, high: 45}
+solar_power:    {unit: watts, low: 0, high: 120}
+power_draw:     {unit: watts, low: 0, high: 90}
+mode_code:      {unit: "0=safe 1=nominal 2=payload", low: 0, high: 2}
