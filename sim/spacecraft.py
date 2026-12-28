@@ -12,6 +12,7 @@ class Spacecraft:
     temp: float = 20.0
     t: int = 0
     panel_fault: bool = False
+    heater_stuck: bool = False
 
     @property
     def solar_power(self) -> float:
@@ -24,12 +25,15 @@ class Spacecraft:
             net_w = self.solar_power - DRAW_W[self.mode]
             self.charge += net_w / 3600 / CAPACITY_WH * 100
             self.charge = min(100.0, max(0.0, self.charge))
-            target = 10 + DRAW_W[self.mode] * 0.3
+            target = 10 + DRAW_W[self.mode] * 0.3 + (40 if self.heater_stuck else 0)
             self.temp += (target - self.temp) * 0.002
             self.t += 1
 
     def command(self, name: str) -> None:
         if name == "noop":
+            return
+        if name == "heater_off":
+            self.heater_stuck = False
             return
         if not name.startswith("set_mode_"):
             raise ValueError(f"unknown command: {name}")

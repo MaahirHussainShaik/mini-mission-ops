@@ -1,0 +1,12 @@
+name: Thermal recovery
+steps:
+  - id: enter-safe
+    command: set_mode_safe
+    expect: {field: mode_code, op: "==", value: 0}
+    timeout_s: 30
+    on_fail: set_mode_safe
+  - id: heater-off
+    command: heater_off
+    expect: {field: battery_temp, op: "<=", value: 30}
+    timeout_s: 1800
+    on_fail: set_mode_safe

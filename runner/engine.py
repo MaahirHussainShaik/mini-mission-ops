@@ -1,8 +1,11 @@
 """Runs a validated procedure, aborting to safe mode on any failure."""
 import logging, operator
+import yaml
+from pathlib import Path
 from runner.validator import validate
 
 OPS = {">=": operator.ge, "<=": operator.le, "==": operator.eq}
+MAX_TEMP = yaml.safe_load((Path(__file__).parents[1] / "sim/telemetry.yaml").read_text())["battery_temp"]["high"]
 log = logging.getLogger("runner")
 
 def check(cond: dict, tlm: dict) -> bool:
@@ -29,6 +32,8 @@ def run(proc: dict, sc, on_tick=lambda tlm: None, tick: int = 10) -> bool:
         sc.command(step["command"])
         for _ in range(0, step.get("hold_s", 0), tick):
             advance()
+            if sc.telemetry()["battery_temp"] > MAX_TEMP:
+                return abort(step, "battery over temperature")
             if not check(step["expect"], sc.telemetry()):
                 return abort(step, "limit broken during hold")
         waited = 0

@@ -20,8 +20,13 @@ def publish(tlm):
 
 start_http_server(8000)
 while True:
-    sc = Spacecraft(panel_fault=args.fault or os.getenv("FAULT") == "1")
+    fault = os.getenv("FAULT")
+    sc = Spacecraft(panel_fault=args.fault or fault == "1",
+                    heater_stuck=fault == "heater")
     if not run(load("procedures/payload_pass.yaml"), sc, publish):
-        sc.panel_fault = False  # simulated fix
-        run(load("procedures/recovery.yaml"), sc, publish)
+        if sc.heater_stuck:
+            run(load("procedures/thermal_recovery.yaml"), sc, publish)
+        else:
+            sc.panel_fault = False  # simulated fix
+            run(load("procedures/recovery.yaml"), sc, publish)
     time.sleep(10)

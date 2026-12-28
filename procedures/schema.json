@@ -10,7 +10,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {"type": "string"},
-        "command": {"enum": ["noop", "set_mode_safe", "set_mode_nominal", "set_mode_payload"]},
+        "command": {"enum": ["noop", "heater_off", "set_mode_safe", "set_mode_nominal", "set_mode_payload"]},
         "require": {"$ref": "#/$defs/condition"},
         "expect": {"$ref": "#/$defs/condition"},
         "hold_s": {"type": "integer", "minimum": 0},
