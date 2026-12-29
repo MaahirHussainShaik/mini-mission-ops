@@ -21,6 +21,17 @@ def validate(proc: dict) -> list[str]:
                    and guard.get("op") == ">=" and guard.get("value", 0) >= 50)
         if s["command"] == "set_mode_payload" and not guarded:
             errors.append(f"{s['id']}: payload needs battery_charge >= 50 guard")
+
+    seen_safe_mode = False
+    for i, step in enumerate(proc.get("steps", []), start=1):
+        cmd = step.get("command")
+        if cmd == "set_mode_safe":
+            seen_safe_mode = True
+        elif cmd == "heater_off" and not seen_safe_mode:
+            errors.append(
+                f"step {i} ({step.get('id', 'unknown')}): "
+                "heater_off must not run before set_mode_safe"
+            )
     return errors
 
 def load(path: str) -> dict:

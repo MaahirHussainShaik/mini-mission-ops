@@ -28,6 +28,7 @@ def propose(sc, llm=openai_llm, attempts=3):
         text = llm(
             f"Write a recovery procedure as YAML only.\nDiagnosis: {diagnosis}\n"
             f"Telemetry: {state}\nJSON schema: {json.dumps(SCHEMA)}\n"
+            "Always run set_mode_safe BEFORE heater_off. "
             "heater_off clears a stuck heater. End in safe mode with "
             f"battery_temp <= 30.\n{feedback}"
         )
