@@ -3,6 +3,7 @@ import logging, operator
 import yaml
 from pathlib import Path
 from runner.validator import validate
+from sim.spacecraft import ORBIT_S, SUNLIT_S
 
 OPS = {">=": operator.ge, "<=": operator.le, "==": operator.eq}
 MAX_TEMP = yaml.safe_load((Path(__file__).parents[1] / "sim/telemetry.yaml").read_text())["battery_temp"]["high"]
@@ -32,6 +33,10 @@ def run(proc: dict, sc, on_tick=lambda tlm: None, tick: int = 10) -> bool:
         sc.command(step["command"])
         for _ in range(0, step.get("hold_s", 0), tick):
             advance()
+            sunlit = sc.t % ORBIT_S < SUNLIT_S
+            if sunlit and sc.telemetry()["solar_power"]< 50:
+                return abort(step,"low solar power in sunlight")
+                                         
             if sc.telemetry()["battery_temp"] > MAX_TEMP:
                 return abort(step, "battery over temperature")
             if not check(step["expect"], sc.telemetry()):

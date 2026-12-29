@@ -30,3 +30,7 @@ def test_stuck_heater_aborts_then_recovers():
     assert sc.mode == "safe"
     assert run(load("procedures/thermal_recovery.yaml"), sc)
     assert not sc.heater_stuck
+def test_panel_fault_detected_early():
+    sc = Spacecraft(panel_fault=True)
+    assert not run(load("procedures/payload_pass.yaml"), sc)
+    assert sc.t == 10
