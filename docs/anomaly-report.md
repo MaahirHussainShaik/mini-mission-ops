@@ -38,6 +38,13 @@ Both faults were injected deliberately during a payload pass.
 
 **Fix:** the validator now rejects `heater_off` before `set_mode_safe`, with a test. The next run shown to the operator entered safe mode first.
 
+## 4. Later agent runs
+**Rehearsal:** two drafts tripped the over-temperature abort and were rejected. The third passed, was approved and recovered the simulated spacecraft.
+
+**Human review:** another draft passed the automated checks but accepted a temperature of 46 °C, above the 45 °C limit. I rejected it.
+
+**Lesson:** the validator should reject checks looser than the telemetry limits.
+
 ## Next improvements
 - Keep monitoring limits during every step, including waits.
 - Infer a stuck heater from the temperature trend instead of a direct flag.
